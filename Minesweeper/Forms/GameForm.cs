@@ -15,6 +15,33 @@ public partial class GameForm : Form
     private readonly long userId;
     private readonly string difficulty;
 
+    private static readonly Color MainColor =
+        Color.DarkSlateGray;           // Основной фон
+
+    private static readonly Color PanelColor =
+        Color.FromArgb(45, 70, 70);     // Панели
+
+    private static readonly Color ClosedCellColor =
+        Color.FromArgb(65, 95, 95);     // Закрытые клетки
+
+    private static readonly Color HoverColor =
+        Color.FromArgb(85, 125, 120);   // Наведение
+
+    private static readonly Color OpenCellColor =
+        Color.FromArgb(190, 210, 200);  // Открытые клетки
+
+    private static readonly Color AccentColor =
+        Color.FromArgb(117, 183, 165);  // Акцент
+
+    private static readonly Color TextColor =
+        Color.FromArgb(230, 240, 235);  // Текст
+
+    private static readonly Color MineColor =
+        Color.FromArgb(185, 80, 80);    // Мины
+
+    private static readonly Color FlagColor =
+        Color.FromArgb(220, 175, 95);   // Флажки
+
     public GameForm(
         long userId,
         string difficulty,
@@ -34,10 +61,16 @@ public partial class GameForm : Form
         AutoSize = true;
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
 
+        BackColor = MainColor;
+        ForeColor = TextColor;
+        Font = new Font("Segoe UI", 10);
+
         var topPanel = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 55
+            Height = 60,
+            BackColor = PanelColor,
+            Padding = new Padding(5)
         };
 
         statusLabel = new Label
@@ -45,7 +78,9 @@ public partial class GameForm : Form
             Text = $"Мины: {mineCount}",
             Location = new Point(10, 15),
             Size = new Size(150, 25),
-            Font = new Font("Segoe UI", 10, FontStyle.Bold)
+            Font = new Font("Segoe UI", 10, FontStyle.Bold),
+            ForeColor = TextColor,
+            BackColor = PanelColor
         };
 
         timerLabel = new Label
@@ -53,7 +88,9 @@ public partial class GameForm : Form
             Text = "Время: 0 сек.",
             Location = new Point(170, 15),
             Size = new Size(150, 25),
-            Font = new Font("Segoe UI", 10, FontStyle.Bold)
+            Font = new Font("Segoe UI", 10, FontStyle.Bold),
+            ForeColor = TextColor,
+            BackColor = PanelColor
         };
 
         topPanel.Controls.Add(statusLabel);
@@ -66,7 +103,8 @@ public partial class GameForm : Form
             ColumnCount = width,
             RowCount = height,
             Padding = new Padding(5),
-            Margin = new Padding(0)
+            Margin = new Padding(0),
+            BackColor = MainColor
         };
 
         for (int x = 0; x < width; x++)
@@ -94,7 +132,20 @@ public partial class GameForm : Form
                     Margin = new Padding(1),
                     Font = new Font("Segoe UI", 9, FontStyle.Bold),
                     Tag = (x, y),
-                    BackColor = SystemColors.Control
+
+                    BackColor = ClosedCellColor,
+                    ForeColor = TextColor,
+
+                    FlatStyle = FlatStyle.Flat,
+                    FlatAppearance =
+                        {
+                            BorderColor = MainColor,
+                            BorderSize = 1,
+                            MouseOverBackColor = HoverColor,
+                            MouseDownBackColor = AccentColor
+                        },
+
+                    Cursor = Cursors.Hand
                 };
 
                 button.MouseUp += (sender, e) =>
@@ -159,16 +210,16 @@ public partial class GameForm : Form
                 if (game.IsFlagged(x, y))
                 {
                     button.Text = "⚑";
-                    button.BackColor = Color.Khaki;
+                    button.BackColor = FlagColor;
                 }
                 else if (game.IsOpened(x, y))
                 {
-                    button.BackColor = Color.LightGray;
+                    button.BackColor = OpenCellColor;
 
                     if (game.HasMine(x, y))
                     {
                         button.Text = "●";
-                        button.BackColor = Color.IndianRed;
+                        button.BackColor = MineColor;
                     }
                     else
                     {
@@ -185,6 +236,8 @@ public partial class GameForm : Form
                 else
                 {
                     button.Text = "";
+                    button.BackColor = ClosedCellColor;
+                    button.ForeColor = TextColor;
                 }
 
                 if (game.IsGameOver)

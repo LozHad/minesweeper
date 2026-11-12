@@ -164,30 +164,59 @@ public class MinesweeperGame
 
     private void PlaceMines(int safeX, int safeY)
     {
-        var positions = new List<(int x, int y)>();
+        const int maxAttempts = 10000;
 
-        for (int y = 0; y < Height; y++)
+        for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
-            for (int x = 0; x < Width; x++)
-            {
-                if (x == safeX && y == safeY)
-                    continue;
+            mines = new bool[Width, Height];
 
-                positions.Add((x, y));
+            var positions = new List<(int x, int y)>();
+
+            for (int y = 0; y < Height; y++)
+            {
+                for (int x = 0; x < Width; x++)
+                {
+                    if (x == safeX && y == safeY)
+                        continue;
+
+                    positions.Add((x, y));
+                }
+            }
+
+            for (int i = positions.Count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+
+                (positions[i], positions[j]) =
+                    (positions[j], positions[i]);
+            }
+
+            for (int i = 0; i < MineCount; i++)
+            {
+                var position = positions[i];
+
+                mines[position.x, position.y] = true;
+            }
+
+            bool solvable = MinesweeperSolver.IsSolvable(
+                mines,
+                Width,
+                Height,
+                MineCount,
+                safeX,
+                safeY
+            );
+
+            if (solvable)
+            {
+                return;
             }
         }
 
-        for (int i = positions.Count - 1; i > 0; i--)
-        {
-            int j = random.Next(i + 1);
-            (positions[i], positions[j]) = (positions[j], positions[i]);
-        }
-
-        for (int i = 0; i < MineCount; i++)
-        {
-            var position = positions[i];
-            mines[position.x, position.y] = true;
-        }
+        throw new InvalidOperationException(
+            "Не удалось создать логически решаемое поле. " +
+            "Попробуйте другую сложность."
+        );
     }
 
     private void OpenEmptyArea(int startX, int startY)

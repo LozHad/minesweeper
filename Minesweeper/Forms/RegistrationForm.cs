@@ -8,104 +8,142 @@ public partial class RegistrationForm : Form
     private readonly TextBox passwordBox;
     private readonly TextBox confirmPasswordBox;
 
+    // Цветовая палитра DarkSlateGray
+    private static readonly Color MainColor =
+        Color.DarkSlateGray;
+
+    private static readonly Color PanelColor =
+        Color.FromArgb(45, 70, 70);
+
+    private static readonly Color InputColor =
+        Color.FromArgb(35, 55, 55);
+
+    private static readonly Color AccentColor =
+        Color.FromArgb(117, 183, 165);
+
+    private static readonly Color TextColor =
+        Color.FromArgb(230, 240, 235);
+
+    private static readonly Color MutedTextColor =
+        Color.FromArgb(180, 205, 195);
+
     public RegistrationForm()
     {
         Text = "Регистрация";
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(380, 300);
+        ClientSize = new Size(400, 340);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
 
+        BackColor = MainColor;
+        ForeColor = TextColor;
+        Font = new Font("Segoe UI", 10);
+
         var titleLabel = new Label
         {
-            Text = "Создание аккаунта",
-            Font = new Font("Segoe UI", 15, FontStyle.Bold),
+            Text = "СОЗДАНИЕ АККАУНТА",
+            Font = new Font("Segoe UI", 16, FontStyle.Bold),
             Location = new Point(20, 15),
-            Size = new Size(340, 35),
-            TextAlign = ContentAlignment.MiddleCenter
+            Size = new Size(360, 40),
+            TextAlign = ContentAlignment.MiddleCenter,
+            ForeColor = AccentColor,
+            BackColor = MainColor
         };
 
         var usernameLabel = new Label
         {
-            Text = "Имя пользователя:",
-            Location = new Point(25, 60),
-            AutoSize = true
+            Text = "Имя пользователя",
+            Location = new Point(30, 65),
+            AutoSize = true,
+            ForeColor = MutedTextColor,
+            BackColor = MainColor
         };
 
-        usernameBox = new TextBox
-        {
-            Location = new Point(25, 82),
-            Size = new Size(330, 25),
-            MaxLength = 50
-        };
+        usernameBox = CreateTextBox(
+            new Point(30, 89),
+            50);
 
         var passwordLabel = new Label
         {
-            Text = "Пароль (не менее 8 символов):",
-            Location = new Point(25, 115),
-            AutoSize = true
+            Text = "Пароль (не менее 8 символов)",
+            Location = new Point(30, 125),
+            AutoSize = true,
+            ForeColor = MutedTextColor,
+            BackColor = MainColor
         };
 
-        passwordBox = new TextBox
-        {
-            Location = new Point(25, 137),
-            Size = new Size(330, 25),
-            UseSystemPasswordChar = true
-        };
+        passwordBox = CreateTextBox(
+            new Point(30, 149));
+
+        passwordBox.UseSystemPasswordChar = true;
 
         var confirmLabel = new Label
         {
-            Text = "Повторите пароль:",
-            Location = new Point(25, 170),
-            AutoSize = true
+            Text = "Повторите пароль",
+            Location = new Point(30, 185),
+            AutoSize = true,
+            ForeColor = MutedTextColor,
+            BackColor = MainColor
         };
 
-        confirmPasswordBox = new TextBox
-        {
-            Location = new Point(25, 192),
-            Size = new Size(330, 25),
-            UseSystemPasswordChar = true
-        };
+        confirmPasswordBox = CreateTextBox(
+            new Point(30, 209));
 
-        var registerButton = new Button
-        {
-            Text = "Зарегистрироваться",
-            Location = new Point(25, 235),
-            Size = new Size(330, 35)
-        };
+        confirmPasswordBox.UseSystemPasswordChar = true;
+
+        var registerButton = CreateButton(
+            "Зарегистрироваться",
+            new Point(30, 265),
+            new Size(340, 40));
 
         registerButton.Click += async (sender, e) =>
         {
-            registerButton.Enabled = false;
+        registerButton.Enabled = false;
 
-            try
+        try
+        {
+            if (passwordBox.Text != confirmPasswordBox.Text)
             {
-                if (passwordBox.Text != confirmPasswordBox.Text)
-                {
-                    MessageBox.Show("Пароли не совпадают.");
-                    return;
-                }
-
-                bool registered = await AuthService.RegisterAsync(
-                    usernameBox.Text,
-                    passwordBox.Text);
-
-                if (!registered)
-                {
-                    MessageBox.Show(
-                        "Такое имя пользователя уже занято.");
-                    return;
-                }
-
                 MessageBox.Show(
-                    "Регистрация прошла успешно! Теперь войдите в аккаунт.");
+                    "Пароли не совпадают.",
+                    "Проверка данных",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
 
-                DialogResult = DialogResult.OK;
+                return;
+            }
+
+            bool registered = await AuthService.RegisterAsync(
+                usernameBox.Text,
+                passwordBox.Text);
+
+            if (!registered)
+            {
+                MessageBox.Show(
+                    "Такое имя пользователя уже занято.",
+                    "Регистрация",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            MessageBox.Show(
+                "Регистрация прошла успешно! Теперь войдите в аккаунт.",
+                "Регистрация",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
+            DialogResult = DialogResult.OK;
                 Close();
             }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(ex.Message, "Проверьте данные");
+                MessageBox.Show(
+                    ex.Message,
+                    "Проверьте данные",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -117,7 +155,8 @@ public partial class RegistrationForm : Form
             }
             finally
             {
-                registerButton.Enabled = true;
+                if (!IsDisposed)
+                    registerButton.Enabled = true;
             }
         };
 
@@ -134,5 +173,50 @@ public partial class RegistrationForm : Form
         });
 
         AcceptButton = registerButton;
+    }
+
+    private TextBox CreateTextBox(
+        Point location,
+        int maxLength = 100)
+    {
+        return new TextBox
+        {
+            Location = location,
+            Size = new Size(340, 28),
+            MaxLength = maxLength,
+            BackColor = InputColor,
+            ForeColor = TextColor,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = new Font("Segoe UI", 10)
+        };
+    }
+
+    private Button CreateButton(
+        string text,
+        Point location,
+        Size size)
+    {
+        var button = new Button
+        {
+            Text = text,
+            Location = location,
+            Size = size,
+            BackColor = PanelColor,
+            ForeColor = TextColor,
+            Font = new Font("Segoe UI", 10, FontStyle.Bold),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand
+        };
+
+        button.FlatAppearance.BorderColor = AccentColor;
+        button.FlatAppearance.BorderSize = 1;
+
+        button.FlatAppearance.MouseOverBackColor =
+            Color.FromArgb(75, 115, 105);
+
+        button.FlatAppearance.MouseDownBackColor =
+            AccentColor;
+
+        return button;
     }
 }
