@@ -36,7 +36,9 @@ public partial class StatisticsForm : Form
             SelectionMode = DataGridViewSelectionMode.FullRowSelect,
             MultiSelect = false,
             RowHeadersVisible = false,
-            AutoGenerateColumns = false
+            AutoGenerateColumns = false,
+            Font = new Font("Segoe UI", 10),
+            RowTemplate = { Height = 32 }
         };
 
         recordsGrid.Columns.Add(new DataGridViewTextBoxColumn
@@ -94,6 +96,23 @@ public partial class StatisticsForm : Form
         Controls.Add(recordsGrid);
         Controls.Add(refreshButton);
 
+        // Применяем общую цветовую тему.
+        AppTheme.Apply(this);
+
+        summaryLabel.ForeColor = AppTheme.Accent;
+        summaryLabel.BackColor = AppTheme.Main;
+
+        // Дополнительное оформление таблицы.
+        recordsGrid.ColumnHeadersDefaultCellStyle.Font =
+            new Font("Segoe UI", 10, FontStyle.Bold);
+
+        recordsGrid.DefaultCellStyle.Padding =
+            new Padding(5, 2, 5, 2);
+
+        recordsGrid.ColumnHeadersHeight = 38;
+        recordsGrid.ColumnHeadersHeightSizeMode =
+            DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+
         Load += async (sender, e) =>
         {
             try
@@ -138,6 +157,7 @@ public partial class StatisticsForm : Form
             "Сложный",
             "Кастомный"
         };
+
         string bestResults = string.Join(
             "   |   ",
             difficulties.Select(difficulty =>

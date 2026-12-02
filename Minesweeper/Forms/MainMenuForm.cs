@@ -13,13 +13,11 @@ public partial class MainMenuForm : Form
         ClientSize = new Size(420, 440);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
-        BackColor = Color.FromArgb(238, 242, 246);
 
         var title = new Label
         {
             Text = "САПЁР",
             Font = new Font("Segoe UI", 26, FontStyle.Bold),
-            ForeColor = Color.FromArgb(35, 55, 80),
             Location = new Point(30, 25),
             Size = new Size(360, 55),
             TextAlign = ContentAlignment.MiddleCenter
@@ -58,15 +56,18 @@ public partial class MainMenuForm : Form
 
         statisticsButton.Click += (sender, e) =>
         {
-            using var statiscticsForm = new StatisticsForm(userId);
-            statiscticsForm.ShowDialog(this);
+            using var statisticsForm = new StatisticsForm(userId);
+            statisticsForm.ShowDialog(this);
         };
 
         settingsButton.Click += (sender, e) =>
         {
-            MessageBox.Show(
-                "Настройки оформления добавим на следующем этапе.",
-                "Настройки");
+            using var settingsForm = new SettingsForm();
+
+            if (settingsForm.ShowDialog(this) == DialogResult.OK)
+            {
+                ApplyMenuTheme();
+            }
         };
 
         exitButton.Click += (sender, e) => Close();
@@ -80,20 +81,84 @@ public partial class MainMenuForm : Form
             settingsButton,
             exitButton
         });
+
+        ApplyMenuTheme();
+    }
+
+    private void ApplyMenuTheme()
+    {
+        AppTheme.Apply(this);
+
+        foreach (Control control in Controls)
+        {
+            if (control is Label label)
+            {
+                label.BackColor = AppTheme.Main;
+                label.ForeColor = AppTheme.MutedText;
+            }
+        }
+
+        // Заголовок меню выделяем акцентным цветом.
+        if (Controls[0] is Label title)
+        {
+            title.BackColor = AppTheme.Main;
+            title.ForeColor = AppTheme.Accent;
+        }
+
+        // Повторно оформляем кнопки после смены темы.
+        foreach (Control control in Controls)
+        {
+            if (control is Button button)
+            {
+                ApplyButtonTheme(button);
+            }
+        }
+
+        BackColor = AppTheme.Main;
     }
 
     private static Button CreateButton(string text, int top)
     {
-        return new Button
+        var button = new Button
         {
             Text = text,
-            Font = new Font("Segoe UI", 11, FontStyle.Bold),
             Location = new Point(80, top),
-            Size = new Size(260, 48),
-            FlatStyle = FlatStyle.Flat,
-            BackColor = Color.White,
-            ForeColor = Color.FromArgb(35, 55, 80),
-            Cursor = Cursors.Hand
+            Size = new Size(260, 48)
         };
+
+        ApplyButtonTheme(button);
+
+        return button;
+    }
+
+    private static void ApplyButtonTheme(Button button)
+    {
+        button.BackColor = AppTheme.Panel;
+        button.ForeColor = AppTheme.Text;
+
+        if (AppTheme.IsWindows95)
+        {
+            button.FlatStyle = FlatStyle.Standard;
+            button.UseVisualStyleBackColor = false;
+            button.Font = new Font(
+                "Microsoft Sans Serif", 10);
+
+            button.Cursor = Cursors.Default;
+        }
+        else
+        {
+            button.FlatStyle = FlatStyle.Flat;
+            button.UseVisualStyleBackColor = false;
+
+            button.Font = new Font(
+                "Segoe UI", 11, FontStyle.Bold);
+
+            button.Cursor = Cursors.Hand;
+
+            button.FlatAppearance.BorderColor = AppTheme.Accent;
+            button.FlatAppearance.BorderSize = 1;
+            button.FlatAppearance.MouseOverBackColor = AppTheme.Hover;
+            button.FlatAppearance.MouseDownBackColor = AppTheme.Accent;
+        }
     }
 }

@@ -15,32 +15,30 @@ public partial class GameForm : Form
     private readonly long userId;
     private readonly string difficulty;
 
-    private static readonly Color MainColor =
-        Color.DarkSlateGray;           // Основной фон
+    // Цвета игрового поля зависят от выбранной темы.
+    private static Color MainColor => AppTheme.Main;
+    private static Color PanelColor => AppTheme.Panel;
+    private static Color AccentColor => AppTheme.Accent;
+    private static Color TextColor => AppTheme.Text;
+    private static Color HoverColor => AppTheme.Hover;
 
-    private static readonly Color PanelColor =
-        Color.FromArgb(45, 70, 70);     // Панели
+    private static Color ClosedCellColor =>
+        AppTheme.IsWindows95
+            ? Color.FromArgb(192, 192, 192)
+            : AppTheme.Panel;
 
-    private static readonly Color ClosedCellColor =
-        Color.FromArgb(65, 95, 95);     // Закрытые клетки
+    private static Color OpenCellColor =>
+        AppTheme.IsWindows95
+            ? Color.FromArgb(255, 255, 255)
+            : Color.FromArgb(220, 225, 235);
 
-    private static readonly Color HoverColor =
-        Color.FromArgb(85, 125, 120);   // Наведение
+    private static Color MineColor =>
+        Color.FromArgb(220, 65, 65);
 
-    private static readonly Color OpenCellColor =
-        Color.FromArgb(190, 210, 200);  // Открытые клетки
-
-    private static readonly Color AccentColor =
-        Color.FromArgb(117, 183, 165);  // Акцент
-
-    private static readonly Color TextColor =
-        Color.FromArgb(230, 240, 235);  // Текст
-
-    private static readonly Color MineColor =
-        Color.FromArgb(185, 80, 80);    // Мины
-
-    private static readonly Color FlagColor =
-        Color.FromArgb(220, 175, 95);   // Флажки
+    private static Color FlagColor =>
+        AppTheme.IsWindows95
+            ? Color.FromArgb(255, 215, 0)
+            : Color.FromArgb(245, 180, 65);
 
     public GameForm(
         long userId,
@@ -51,6 +49,7 @@ public partial class GameForm : Form
     {
         this.userId = userId;
         this.difficulty = difficulty;
+
         game = new MinesweeperGame(width, height, mineCount);
         cellButtons = new Button[width, height];
 
@@ -63,7 +62,10 @@ public partial class GameForm : Form
 
         BackColor = MainColor;
         ForeColor = TextColor;
-        Font = new Font("Segoe UI", 10);
+
+        Font = AppTheme.IsWindows95
+            ? new Font("Microsoft Sans Serif", 9)
+            : new Font("Segoe UI", 10);
 
         var topPanel = new Panel
         {
@@ -78,8 +80,13 @@ public partial class GameForm : Form
             Text = $"Мины: {mineCount}",
             Location = new Point(10, 15),
             Size = new Size(150, 25),
-            Font = new Font("Segoe UI", 10, FontStyle.Bold),
-            ForeColor = TextColor,
+            Font = new Font(
+                AppTheme.IsWindows95
+                    ? "Microsoft Sans Serif"
+                    : "Segoe UI",
+                10,
+                FontStyle.Bold),
+            ForeColor = AccentColor,
             BackColor = PanelColor
         };
 
@@ -88,8 +95,13 @@ public partial class GameForm : Form
             Text = "Время: 0 сек.",
             Location = new Point(170, 15),
             Size = new Size(150, 25),
-            Font = new Font("Segoe UI", 10, FontStyle.Bold),
-            ForeColor = TextColor,
+            Font = new Font(
+                AppTheme.IsWindows95
+                    ? "Microsoft Sans Serif"
+                    : "Segoe UI",
+                10,
+                FontStyle.Bold),
+            ForeColor = AccentColor,
             BackColor = PanelColor
         };
 
@@ -130,23 +142,23 @@ public partial class GameForm : Form
                 {
                     Dock = DockStyle.Fill,
                     Margin = new Padding(1),
-                    Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                    Font = new Font(
+                        AppTheme.IsWindows95
+                            ? "Microsoft Sans Serif"
+                            : "Segoe UI",
+                        9,
+                        FontStyle.Bold),
                     Tag = (x, y),
 
                     BackColor = ClosedCellColor,
                     ForeColor = TextColor,
 
-                    FlatStyle = FlatStyle.Flat,
-                    FlatAppearance =
-                        {
-                            BorderColor = MainColor,
-                            BorderSize = 1,
-                            MouseOverBackColor = HoverColor,
-                            MouseDownBackColor = AccentColor
-                        },
-
-                    Cursor = Cursors.Hand
+                    Cursor = AppTheme.IsWindows95
+                        ? Cursors.Default
+                        : Cursors.Hand
                 };
+
+                ApplyCellStyle(button);
 
                 button.MouseUp += (sender, e) =>
                 {
@@ -196,6 +208,28 @@ public partial class GameForm : Form
         gameTimer.Start();
     }
 
+    private static void ApplyCellStyle(Button button)
+    {
+        if (AppTheme.IsWindows95)
+        {
+            // Классические объёмные кнопки Windows 95.
+            button.FlatStyle = FlatStyle.Standard;
+            button.UseVisualStyleBackColor = false;
+            button.BackColor = ClosedCellColor;
+            button.ForeColor = Color.Black;
+        }
+        else
+        {
+            button.FlatStyle = FlatStyle.Flat;
+            button.UseVisualStyleBackColor = false;
+
+            button.FlatAppearance.BorderColor = MainColor;
+            button.FlatAppearance.BorderSize = 1;
+            button.FlatAppearance.MouseOverBackColor = HoverColor;
+            button.FlatAppearance.MouseDownBackColor = AccentColor;
+        }
+    }
+
     private void RefreshBoard()
     {
         statusLabel.Text =
@@ -211,6 +245,7 @@ public partial class GameForm : Form
                 {
                     button.Text = "⚑";
                     button.BackColor = FlagColor;
+                    button.ForeColor = Color.Black;
                 }
                 else if (game.IsOpened(x, y))
                 {
@@ -220,18 +255,23 @@ public partial class GameForm : Form
                     {
                         button.Text = "●";
                         button.BackColor = MineColor;
+                        button.ForeColor = Color.White;
                     }
                     else
                     {
                         int count = game.CountAdjacentMines(x, y);
-                        button.Text = count == 0 ? "" : count.ToString();
+
+                        button.Text = count == 0
+                            ? ""
+                            : count.ToString();
                         button.ForeColor = GetNumberColor(count);
                     }
                 }
                 else if (game.IsGameOver && game.HasMine(x, y))
                 {
                     button.Text = "●";
-                    button.BackColor = Color.IndianRed;
+                    button.BackColor = MineColor;
+                    button.ForeColor = Color.White;
                 }
                 else
                 {

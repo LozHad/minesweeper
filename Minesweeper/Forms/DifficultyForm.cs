@@ -22,16 +22,25 @@ public partial class DifficultyForm : Form
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
 
+        var titleLabel = new Label
+        {
+            Text = "НАСТРОЙКА ИГРЫ",
+            Font = new Font("Segoe UI", 16, FontStyle.Bold),
+            Location = new Point(25, 10),
+            Size = new Size(320, 35),
+            TextAlign = ContentAlignment.MiddleCenter
+        };
+
         var difficultyLabel = new Label
         {
             Text = "Уровень сложности:",
-            Location = new Point(25, 20),
+            Location = new Point(25, 55),
             AutoSize = true
         };
 
         difficultyBox = new ComboBox
         {
-            Location = new Point(25, 45),
+            Location = new Point(25, 80),
             Size = new Size(320, 30),
             DropDownStyle = ComboBoxStyle.DropDownList
         };
@@ -46,14 +55,14 @@ public partial class DifficultyForm : Form
 
         difficultyBox.SelectedIndex = 0;
 
-        var widthLabel = CreateLabel("Ширина поля:", 90);
-        widthBox = CreateNumberBox(210, 88, 5, 30, 9);
+        var widthLabel = CreateLabel("Ширина поля:", 125);
+        widthBox = CreateNumberBox(210, 123, 5, 30, 9);
 
-        var heightLabel = CreateLabel("Высота поля:", 130);
-        heightBox = CreateNumberBox(210, 128, 5, 24, 9);
+        var heightLabel = CreateLabel("Высота поля:", 165);
+        heightBox = CreateNumberBox(210, 163, 5, 24, 9);
 
-        var minesLabel = CreateLabel("Количество мин:", 170);
-        minesBox = CreateNumberBox(210, 168, 1, 600, 10);
+        var minesLabel = CreateLabel("Количество мин:", 205);
+        minesBox = CreateNumberBox(210, 203, 1, 600, 10);
 
         difficultyBox.SelectedIndexChanged += (sender, e) =>
         {
@@ -66,7 +75,7 @@ public partial class DifficultyForm : Form
         var startButton = new Button
         {
             Text = "Начать игру",
-            Location = new Point(25, 235),
+            Location = new Point(25, 250),
             Size = new Size(320, 40)
         };
 
@@ -75,7 +84,11 @@ public partial class DifficultyForm : Form
             if (minesBox.Value >= widthBox.Value * heightBox.Value)
             {
                 MessageBox.Show(
-                    "Количество мин должно быть меньше количества клеток.");
+                    "Количество мин должно быть меньше количества клеток.",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
                 return;
             }
 
@@ -86,7 +99,7 @@ public partial class DifficultyForm : Form
         var cancelButton = new Button
         {
             Text = "Отмена",
-            Location = new Point(25, 280),
+            Location = new Point(25, 295),
             Size = new Size(320, 35)
         };
 
@@ -98,6 +111,7 @@ public partial class DifficultyForm : Form
 
         Controls.AddRange(new Control[]
         {
+            titleLabel,
             difficultyLabel,
             difficultyBox,
             widthLabel,
@@ -110,6 +124,19 @@ public partial class DifficultyForm : Form
             cancelButton
         });
 
+        // Применяем выбранную тему.
+        AppTheme.Apply(this);
+
+        // Заголовок выделяем акцентным цветом.
+        titleLabel.BackColor = AppTheme.Main;
+        titleLabel.ForeColor = AppTheme.Accent;
+
+        // Подписи делаем контрастными.
+        difficultyLabel.ForeColor = AppTheme.Text;
+        widthLabel.ForeColor = AppTheme.Text;
+        heightLabel.ForeColor = AppTheme.Text;
+        minesLabel.ForeColor = AppTheme.Text;
+        // Применяем пресет сложности.
         ApplyPreset();
     }
 
