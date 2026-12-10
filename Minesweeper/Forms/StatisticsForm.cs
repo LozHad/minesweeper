@@ -14,7 +14,8 @@ public partial class StatisticsForm : Form
 
         Text = "Моя статистика";
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(650, 430);
+        ClientSize = new Size(640, 375);
+        FormBorderStyle = FormBorderStyle.FixedToolWindow;
         MinimumSize = new Size(550, 350);
 
         summaryLabel = new Label
@@ -63,38 +64,8 @@ public partial class StatisticsForm : Form
             }
         });
 
-        var refreshButton = new Button
-        {
-            Text = "Обновить",
-            Location = new Point(15, 370),
-            Size = new Size(120, 35)
-        };
-
-        refreshButton.Click += async (sender, e) =>
-        {
-            refreshButton.Enabled = false;
-
-            try
-            {
-                await LoadStatisticsAsync();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    ex.Message,
-                    "Ошибка загрузки статистики",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
-            finally
-            {
-                refreshButton.Enabled = true;
-            }
-        };
-
         Controls.Add(summaryLabel);
         Controls.Add(recordsGrid);
-        Controls.Add(refreshButton);
 
         // Применяем общую цветовую тему.
         AppTheme.Apply(this);

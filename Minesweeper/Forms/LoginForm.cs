@@ -111,7 +111,9 @@ public partial class LoginForm : Form
         registerButton.Click += (sender, e) =>
         {
             using var form = new RegistrationForm();
+            this.Hide();
             form.ShowDialog(this);
+            this.Show();
         };
 
         Controls.AddRange(new Control[]

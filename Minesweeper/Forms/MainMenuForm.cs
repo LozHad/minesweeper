@@ -44,6 +44,8 @@ public partial class MainMenuForm : Form
             if (difficultyForm.ShowDialog(this) != DialogResult.OK)
                 return;
 
+            this.Hide();
+
             using var gameForm = new GameForm(
                 userId,
                 difficultyForm.SelectedDifficulty,
@@ -52,22 +54,26 @@ public partial class MainMenuForm : Form
                 difficultyForm.SelectedMines);
 
             gameForm.ShowDialog(this);
+            this.Show();
         };
 
         statisticsButton.Click += (sender, e) =>
         {
             using var statisticsForm = new StatisticsForm(userId);
+            this.Hide();
             statisticsForm.ShowDialog(this);
+            this.Show();
         };
 
         settingsButton.Click += (sender, e) =>
         {
             using var settingsForm = new SettingsForm();
-
+            this.Hide();
             if (settingsForm.ShowDialog(this) == DialogResult.OK)
             {
                 ApplyMenuTheme();
             }
+            this.Show();
         };
 
         exitButton.Click += (sender, e) => Close();
