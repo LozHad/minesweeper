@@ -10,7 +10,7 @@ public partial class MainMenuForm : Form
 
         Text = "Сапёр — главное меню";
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(420, 440);
+        ClientSize = new Size(420, 400);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
 
@@ -32,11 +32,59 @@ public partial class MainMenuForm : Form
             TextAlign = ContentAlignment.MiddleCenter
         };
 
-        var newGameButton = CreateButton("Новая игра", 125);
-        var statisticsButton = CreateButton("Моя статистика", 190);
-        var settingsButton = CreateButton("Настройки", 255);
-        var exitButton = CreateButton("Выход", 320);
+        var rulesButton = new Button
+        {
+            Text = "Правила",
+            Size = new Size(90, 30),
+            Location = new Point(
+            ClientSize.Width - 100, 10
+        ),
+            Font = new Font("Segoe UI", 8),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            BackColor = AppTheme.Panel,
+            ForeColor = AppTheme.Text,
+            UseVisualStyleBackColor = false
+        };
+        rulesButton.FlatAppearance.BorderSize = 1;
+        rulesButton.FlatAppearance.BorderColor = AppTheme.Accent;
+        rulesButton.FlatAppearance.MouseOverBackColor = AppTheme.Hover;
 
+        var newGameButton = CreateButton("Новая игра", 140);
+        var statisticsButton = CreateButton("Моя статистика", 198);
+        var settingsButton = CreateButton("Настройки", 256);
+        var exitButton = CreateButton("Выход", 314);
+
+        // Открытие правил игры
+        rulesButton.Click += (sender, e) =>
+        {
+            MessageBox.Show(
+                this,
+                "ЦЕЛЬ ИГРЫ\n" +
+                "Откройте все клетки, под которыми нет мин.\n\n" +
+
+                "КАК ИГРАТЬ\n" +
+                "• Левая кнопка мыши — открыть клетку.\n" +
+                "• Правая кнопка мыши — поставить или убрать флажок.\n" +
+                "• Число показывает количество мин в восьми соседних клетках.\n" +
+                "• Если количество флажков вокруг числа совпадает с ним, " +
+                "можно открыть остальные соседние клетки.\n" +
+                "• Если рядом с клеткой нет мин, безопасная область " +
+                "откроется автоматически.\n\n" +
+
+                "ПОБЕДА И ПОРАЖЕНИЕ\n" +
+                "Победа — все клетки без мин открыты.\n" +
+                "Если открыть мину, игра закончится.\n\n" +
+
+                "Первая открытая клетка всегда безопасна.\n" +
+                "Таймер запускается после первого открытия.",
+
+                "Правила игры — Сапёр",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        };
+
+        // Новая игра
         newGameButton.Click += (sender, e) =>
         {
             using var difficultyForm = new DifficultyForm();
@@ -57,6 +105,7 @@ public partial class MainMenuForm : Form
             this.Show();
         };
 
+        // Статистика
         statisticsButton.Click += (sender, e) =>
         {
             using var statisticsForm = new StatisticsForm(userId);
@@ -65,23 +114,28 @@ public partial class MainMenuForm : Form
             this.Show();
         };
 
+        // Настройки
         settingsButton.Click += (sender, e) =>
         {
             using var settingsForm = new SettingsForm();
             this.Hide();
+
             if (settingsForm.ShowDialog(this) == DialogResult.OK)
             {
                 ApplyMenuTheme();
             }
+
             this.Show();
         };
 
+        // Выход
         exitButton.Click += (sender, e) => Close();
 
         Controls.AddRange(new Control[]
         {
             title,
             subtitle,
+            rulesButton,
             newGameButton,
             statisticsButton,
             settingsButton,
@@ -89,6 +143,7 @@ public partial class MainMenuForm : Form
         });
 
         ApplyMenuTheme();
+        rulesButton.BringToFront();
     }
 
     private void ApplyMenuTheme()
@@ -104,14 +159,12 @@ public partial class MainMenuForm : Form
             }
         }
 
-        // Заголовок меню выделяем акцентным цветом.
         if (Controls[0] is Label title)
         {
             title.BackColor = AppTheme.Main;
             title.ForeColor = AppTheme.Accent;
         }
 
-        // Повторно оформляем кнопки после смены темы.
         foreach (Control control in Controls)
         {
             if (control is Button button)
